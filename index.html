@@ -1,0 +1,502 @@
+<!--
+  Schema Generator
+  Built by Jaren Cudilla — https://engineeredai.net
+  Free to use with attribution. Link back to https://engineeredai.net if you share or fork this.
+  Source: https://github.com/smallware-co/schema-generator
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Schema Generator — EngineeredAI Tools</title>
+<meta name="description" content="Paste your post URL or content and get clean JSON-LD schema markup — Article, FAQ, HowTo, SoftwareApplication. Free, AI-powered, bring your own key.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --amber: #F5A623;
+    --bg: #080808;
+    --bg-card: #0e0e0e;
+    --bg-card-hover: #131313;
+    --bg-input: #0c0c0c;
+    --border: #1c1c1c;
+    --border-mid: #262626;
+    --text: #e2e2e2;
+    --text-mid: #888;
+    --text-dim: #444;
+    --green: #4ade80;
+    --blue: #60a5fa;
+    --red: #f87171;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.6; min-height: 100vh; }
+
+  .nav { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; padding: 0 24px; height: 48px; background: rgba(8,8,8,0.95); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+  .nav-brand { font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; color: var(--text); text-decoration: none; }
+  .nav-brand span { color: var(--amber); }
+  .nav-sep { font-family: var(--mono); color: var(--text-dim); margin: 0 10px; font-size: 12px; }
+  .nav-path { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+  .nav-path span { color: var(--amber); }
+  .nav-right { margin-left: auto; display: flex; align-items: center; gap: 16px; }
+  .nav-link { font-family: var(--mono); font-size: 11px; color: var(--text-dim); text-decoration: none; transition: color 0.15s; }
+  .nav-link:hover { color: var(--amber); }
+
+  .layout { display: grid; grid-template-columns: 320px 1fr; min-height: calc(100vh - 48px); }
+
+  .panel-left { border-right: 1px solid var(--border); display: flex; flex-direction: column; padding: 28px 20px; gap: 20px; overflow-y: auto; }
+  .panel-title { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.12em; margin-bottom: 4px; }
+  .panel-heading { font-family: var(--mono); font-size: 18px; font-weight: 500; color: var(--text); line-height: 1.3; margin-bottom: 6px; }
+  .panel-heading em { color: var(--amber); font-style: normal; }
+  .panel-sub { font-size: 12px; color: var(--text-mid); line-height: 1.65; }
+  .divider { height: 1px; background: var(--border); flex-shrink: 0; }
+
+  .field-label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text-dim); margin-bottom: 7px; display: flex; align-items: center; justify-content: space-between; }
+  .field-label a { color: var(--amber); text-decoration: none; font-size: 10px; }
+  input[type="text"], input[type="password"], input[type="url"], select, textarea {
+    width: 100%; background: var(--bg-input); border: 1px solid var(--border-mid); border-radius: 3px;
+    color: var(--text); font-family: var(--mono); font-size: 12px; padding: 10px 12px;
+    outline: none; transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--amber); }
+  input::placeholder, textarea::placeholder { color: var(--text-dim); }
+  select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23444'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  .key-note { font-family: var(--mono); font-size: 10px; color: var(--text-dim); margin-top: 6px; line-height: 1.5; }
+  .key-note .ok { color: var(--green); }
+  .key-note a { color: var(--amber); text-decoration: none; }
+
+  /* SCHEMA TYPE SELECTOR */
+  .schema-types { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .schema-type {
+    display: flex; flex-direction: column; align-items: flex-start;
+    padding: 10px 12px; background: var(--bg-card);
+    border: 1px solid var(--border); border-radius: 3px;
+    cursor: pointer; transition: all 0.15s; user-select: none;
+  }
+  .schema-type:hover { border-color: var(--border-mid); }
+  .schema-type.selected { border-color: var(--amber); background: rgba(245,166,35,0.05); }
+  .schema-type-name { font-family: var(--mono); font-size: 11px; color: var(--text); font-weight: 500; }
+  .schema-type.selected .schema-type-name { color: var(--amber); }
+  .schema-type-desc { font-size: 10px; color: var(--text-dim); margin-top: 2px; line-height: 1.3; }
+
+  /* INPUT MODE TABS */
+  .input-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .input-tab { font-family: var(--mono); font-size: 11px; color: var(--text-dim); background: none; border: none; border-bottom: 2px solid transparent; padding: 8px 14px 6px; cursor: pointer; letter-spacing: 0.05em; transition: all 0.15s; margin-bottom: -1px; }
+  .input-tab.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+  .run-btn { width: 100%; background: var(--amber); color: #000; border: none; border-radius: 3px; font-family: var(--mono); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; padding: 12px; cursor: pointer; transition: background 0.15s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .run-btn:hover { background: #e8971f; }
+  .run-btn:disabled { background: #1e1e1e; color: var(--text-dim); cursor: not-allowed; }
+  .spinner { width: 13px; height: 13px; border: 2px solid rgba(0,0,0,0.3); border-top-color: #000; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  .run-btn.loading .spinner { display: block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .error-msg { font-family: var(--mono); font-size: 11px; color: var(--red); padding: 9px 12px; background: rgba(248,113,113,0.06); border: 1px solid rgba(248,113,113,0.2); border-radius: 3px; display: none; line-height: 1.5; }
+  .error-msg.visible { display: block; }
+
+  /* RIGHT */
+  .panel-right { display: flex; flex-direction: column; overflow: hidden; }
+  .empty-state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-family: var(--mono); font-size: 12px; color: var(--text-dim); padding: 40px; text-align: center; }
+  .empty-icon { font-size: 28px; opacity: 0.2; margin-bottom: 4px; }
+
+  .loading-state { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 40px; }
+  .loading-state.visible { display: flex; }
+  .loading-bar-wrap { width: 200px; height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+  .loading-bar { height: 100%; background: var(--amber); animation: loadBar 1.8s ease-in-out infinite; }
+  @keyframes loadBar { 0%{width:0%;margin-left:0} 50%{width:60%;margin-left:20%} 100%{width:0%;margin-left:100%} }
+  .loading-steps { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+  .loading-step { font-family: var(--mono); font-size: 10px; color: var(--text-dim); opacity: 0; transition: opacity 0.4s; }
+  .loading-step.active { opacity: 1; color: var(--amber); }
+  .loading-step.done { opacity: 0.4; color: var(--green); }
+
+  .output-wrap { display: none; flex-direction: column; height: 100%; }
+  .output-wrap.visible { display: flex; }
+
+  .output-toolbar { display: flex; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--border); gap: 10px; flex-wrap: wrap; }
+  .output-label { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.1em; }
+  .schema-badge { font-family: var(--mono); font-size: 10px; padding: 2px 8px; border-radius: 2px; background: rgba(245,166,35,0.1); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+  .toolbar-actions { margin-left: auto; display: flex; gap: 6px; }
+  .toolbar-btn { font-family: var(--mono); font-size: 10px; padding: 5px 12px; background: transparent; border: 1px solid var(--border-mid); border-radius: 2px; color: var(--text-dim); cursor: pointer; transition: all 0.15s; }
+  .toolbar-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .toolbar-btn.copied { border-color: var(--green); color: var(--green); }
+
+  .output-body { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .output-body::-webkit-scrollbar { width: 4px; }
+  .output-body::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+  /* SCHEMA OUTPUT */
+  .schema-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; animation: fadeUp 0.3s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .schema-block-header { display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 10px; }
+  .schema-block-title { font-family: var(--mono); font-size: 11px; color: var(--amber); letter-spacing: 0.08em; flex: 1; }
+  .schema-block-copy { font-family: var(--mono); font-size: 10px; padding: 4px 10px; background: transparent; border: 1px solid var(--border-mid); border-radius: 2px; color: var(--text-dim); cursor: pointer; transition: all 0.15s; }
+  .schema-block-copy:hover { border-color: var(--amber); color: var(--amber); }
+  .schema-block-copy.copied { border-color: var(--green); color: var(--green); }
+
+  .schema-code { font-family: var(--mono); font-size: 11px; color: #b0c4de; background: #080808; padding: 16px; line-height: 1.7; overflow-x: auto; white-space: pre; max-height: 400px; overflow-y: auto; }
+  .schema-code::-webkit-scrollbar { width: 4px; height: 4px; }
+  .schema-code::-webkit-scrollbar-thumb { background: var(--border-mid); }
+
+  /* JSON syntax highlighting */
+  .json-key { color: #60a5fa; }
+  .json-str { color: #4ade80; }
+  .json-num { color: var(--amber); }
+  .json-bool { color: #c084fc; }
+
+  .install-note { font-family: var(--mono); font-size: 11px; color: var(--text-dim); padding: 12px 16px; background: #0a0a0a; border: 1px solid var(--border); border-radius: 3px; line-height: 1.7; }
+  .install-note strong { color: var(--text-mid); }
+  .install-note code { color: var(--amber); background: rgba(245,166,35,0.08); padding: 1px 5px; border-radius: 2px; }
+
+  @media (max-width: 768px) {
+    .layout { grid-template-columns: 1fr; }
+    .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+    .schema-types { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="https://engineeredai.net" class="nav-brand">ENGINEERED<span>AI</span></a>
+  <span class="nav-sep">//</span>
+  <span class="nav-path">tools <span>/ schema-generator</span></span>
+  <div class="nav-right">
+    <a href="https://engineeredai.net/tools" class="nav-link">← all tools</a>
+    <a href="https://github.com/smallware-co/schema-generator" target="_blank" rel="noopener" class="nav-link">github ↗</a>
+  </div>
+</nav>
+
+<div class="layout">
+  <div class="panel-left">
+    <div>
+      <div class="panel-title">// schema-generator</div>
+      <div class="panel-heading">Paste your post.<br><em>Get JSON-LD.</em></div>
+      <p class="panel-sub">Generate clean, ready-to-ship JSON-LD schema markup for your content. Article, FAQ, HowTo, and SoftwareApplication. Paste a URL or your content directly.</p>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- API KEY -->
+    <div>
+      <div class="field-label">
+        <span>🔒 API KEY</span>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">get free key →</a>
+      </div>
+      <input type="password" id="apiKey" placeholder="Gemini / OpenAI / Anthropic key">
+      <div class="key-note" id="keyNote">Key stays in your browser only. Never stored or logged.</div>
+      <div class="field-label" style="margin-top:10px;">AI PROVIDER</div>
+      <select id="provider">
+        <option value="gemini">Gemini (Google)</option>
+        <option value="openai">OpenAI</option>
+        <option value="anthropic">Anthropic (Claude)</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- SCHEMA TYPE -->
+    <div>
+      <div class="field-label">SCHEMA TYPE</div>
+      <div class="schema-types">
+        <div class="schema-type selected" onclick="selectType(this, 'Article')" id="type-Article">
+          <span class="schema-type-name">Article</span>
+          <span class="schema-type-desc">Blog posts, news, guides</span>
+        </div>
+        <div class="schema-type" onclick="selectType(this, 'FAQPage')" id="type-FAQPage">
+          <span class="schema-type-name">FAQ</span>
+          <span class="schema-type-desc">Q&A content, help pages</span>
+        </div>
+        <div class="schema-type" onclick="selectType(this, 'HowTo')" id="type-HowTo">
+          <span class="schema-type-name">HowTo</span>
+          <span class="schema-type-desc">Step-by-step guides</span>
+        </div>
+        <div class="schema-type" onclick="selectType(this, 'SoftwareApplication')" id="type-SoftwareApplication">
+          <span class="schema-type-name">Software</span>
+          <span class="schema-type-desc">Apps, tools, SaaS</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- INPUT MODE -->
+    <div>
+      <div class="input-tabs">
+        <button class="input-tab active" onclick="switchInputMode('url', this)">// url</button>
+        <button class="input-tab" onclick="switchInputMode('text', this)">// paste text</button>
+      </div>
+
+      <div id="inputUrl">
+        <div class="field-label">PAGE URL</div>
+        <input type="url" id="pageUrl" placeholder="https://yoursite.com/your-post">
+        <div class="key-note" style="margin-top:6px;">AI will analyze the page based on the URL and generate schema from it.</div>
+      </div>
+
+      <div id="inputText" style="display:none;">
+        <div class="field-label">PASTE YOUR CONTENT</div>
+        <textarea id="pageText" placeholder="Paste your post title, headings, key points, or full content here..." rows="6" style="font-family:var(--sans);font-size:12px;resize:vertical;"></textarea>
+      </div>
+    </div>
+
+    <!-- AUTHOR / SITE -->
+    <div>
+      <div class="field-label">AUTHOR NAME <span style="color:var(--text-dim);font-size:9px;">optional</span></div>
+      <input type="text" id="authorName" placeholder="e.g. Jaren Cudilla">
+      <div class="field-label" style="margin-top:10px;">SITE NAME <span style="color:var(--text-dim);font-size:9px;">optional</span></div>
+      <input type="text" id="siteName" placeholder="e.g. EngineeredAI">
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <button class="run-btn" id="runBtn" onclick="runGenerator()">
+      <div class="spinner"></div>
+      <span id="runBtnText">Generate Schema →</span>
+    </button>
+  </div>
+
+  <div class="panel-right">
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">◧</div>
+      <p style="color:var(--text-mid);font-size:13px;">Your schema will appear here.</p>
+      <p>Select a type, paste your content, hit <span style="color:var(--amber);">Generate →</span></p>
+    </div>
+
+    <div class="loading-state" id="loadingState">
+      <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+      <div class="loading-steps">
+        <div class="loading-step" id="step1">// reading content</div>
+        <div class="loading-step" id="step2">// extracting structure</div>
+        <div class="loading-step" id="step3">// generating schema markup</div>
+        <div class="loading-step" id="step4">// validating output</div>
+      </div>
+    </div>
+
+    <div class="output-wrap" id="outputWrap">
+      <div class="output-toolbar">
+        <span class="output-label">// schema output</span>
+        <span class="schema-badge" id="schemaBadge"></span>
+        <div class="toolbar-actions">
+          <button class="toolbar-btn" onclick="copyAll()">copy all</button>
+          <button class="toolbar-btn" onclick="resetGenerator()">new schema</button>
+        </div>
+      </div>
+      <div class="output-body" id="outputBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Persist key
+  const savedKey = localStorage.getItem('sw_api_key');
+  const savedProvider = localStorage.getItem('sw_provider');
+  if (savedKey) { document.getElementById('apiKey').value = savedKey; document.getElementById('keyNote').innerHTML = '<span class="ok">✓</span> Key loaded from browser.'; }
+  if (savedProvider) document.getElementById('provider').value = savedProvider;
+  document.getElementById('apiKey').addEventListener('input', () => {
+    const v = document.getElementById('apiKey').value.trim();
+    if (v.length > 10) { localStorage.setItem('sw_api_key', v); document.getElementById('keyNote').innerHTML = '<span class="ok">✓</span> Key saved.'; }
+  });
+  document.getElementById('provider').addEventListener('change', () => localStorage.setItem('sw_provider', document.getElementById('provider').value));
+
+  let selectedType = 'Article';
+  let inputMode = 'url';
+  let stepTimers = [];
+
+  function selectType(el, type) {
+    document.querySelectorAll('.schema-type').forEach(t => t.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedType = type;
+  }
+
+  function switchInputMode(mode, tab) {
+    inputMode = mode;
+    document.querySelectorAll('.input-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('inputUrl').style.display = mode === 'url' ? 'block' : 'none';
+    document.getElementById('inputText').style.display = mode === 'text' ? 'block' : 'none';
+  }
+
+  function showError(msg) { const e = document.getElementById('errorMsg'); e.textContent = msg; e.classList.add('visible'); }
+  function hideError() { document.getElementById('errorMsg').classList.remove('visible'); }
+
+  function startSteps() {
+    const steps = ['step1','step2','step3','step4'];
+    steps.forEach(s => document.getElementById(s).className = 'loading-step');
+    steps.forEach((s,i) => {
+      stepTimers.push(setTimeout(() => {
+        if (i > 0) document.getElementById(steps[i-1]).classList.add('done');
+        document.getElementById(s).classList.add('active');
+      }, i * 1200));
+    });
+  }
+  function stopSteps() { stepTimers.forEach(clearTimeout); stepTimers = []; }
+
+  function setLoading(on) {
+    const btn = document.getElementById('runBtn');
+    btn.disabled = on; btn.classList.toggle('loading', on);
+    document.getElementById('runBtnText').textContent = on ? 'Generating...' : 'Generate Schema →';
+    document.getElementById('emptyState').style.display = on ? 'none' : 'flex';
+    document.getElementById('loadingState').classList.toggle('visible', on);
+    if (on) startSteps(); else stopSteps();
+  }
+
+  async function callAI(key, provider, prompt) {
+    if (provider === 'gemini') {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e?.error?.message || `Gemini error ${res.status}`); }
+      const d = await res.json(); return d.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    } else if (provider === 'openai') {
+      const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], max_tokens: 2000 })
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e?.error?.message || `OpenAI error ${res.status}`); }
+      const d = await res.json(); return d.choices?.[0]?.message?.content || '';
+    } else {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+        body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 2000, messages: [{ role: 'user', content: prompt }] })
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e?.error?.message || `Anthropic error ${res.status}`); }
+      const d = await res.json(); return d.content?.[0]?.text || '';
+    }
+  }
+
+  function buildPrompt(type, content, author, site) {
+    const authorStr = author ? `Author: ${author}` : '';
+    const siteStr = site ? `Site/Publisher: ${site}` : '';
+
+    const typePrompts = {
+      Article: `Generate a complete Article JSON-LD schema for this content. Include: @context, @type, headline, description, author (Person), publisher (Organization), datePublished (use today's date), dateModified, mainEntityOfPage, url, image placeholder. Make headline and description SEO-optimized based on the content.`,
+      FAQPage: `Generate a complete FAQPage JSON-LD schema. Extract or create 5-8 relevant FAQ questions and answers from this content. Format: @context, @type: FAQPage, mainEntity array with Question objects each having @type, name (question), acceptedAnswer with @type Answer and text.`,
+      HowTo: `Generate a complete HowTo JSON-LD schema. Extract the steps from this content. Include: @context, @type: HowTo, name, description, totalTime (estimate in ISO 8601 duration), supply array if applicable, step array with HowToStep objects (name, text, position).`,
+      SoftwareApplication: `Generate a complete SoftwareApplication JSON-LD schema. Include: @context, @type: SoftwareApplication, name, description, applicationCategory, operatingSystem (Web), offers with @type Offer price 0 priceCurrency USD, featureList array, screenshot placeholder, author.`
+    };
+
+    return `You are an SEO and structured data expert. ${typePrompts[type]}
+
+CONTENT:
+${content}
+${authorStr}
+${siteStr}
+
+Return ONLY the raw JSON-LD object — no markdown, no backticks, no explanation, no <script> tags. Just the pure JSON object starting with { and ending with }.
+
+Make all values realistic and SEO-optimized based on the content provided. Use "https://example.com" as URL placeholder if no URL is provided.`;
+  }
+
+  function syntaxHighlight(json) {
+    return json
+      .replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, (match) => {
+        let cls = 'json-num';
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) { cls = 'json-key'; } else { cls = 'json-str'; }
+        } else if (/true|false/.test(match)) { cls = 'json-bool'; }
+        return `<span class="${cls}">${match}</span>`;
+      });
+  }
+
+  async function runGenerator() {
+    hideError();
+    const key = document.getElementById('apiKey').value.trim();
+    const provider = document.getElementById('provider').value;
+    const author = document.getElementById('authorName').value.trim();
+    const site = document.getElementById('siteName').value.trim();
+
+    if (!key) { showError('Paste your API key first.'); return; }
+
+    let content = '';
+    if (inputMode === 'url') {
+      const url = document.getElementById('pageUrl').value.trim();
+      if (!url) { showError('Enter a page URL.'); return; }
+      content = `URL: ${url}`;
+    } else {
+      content = document.getElementById('pageText').value.trim();
+      if (!content) { showError('Paste your content first.'); return; }
+    }
+
+    setLoading(true);
+    document.getElementById('outputWrap').classList.remove('visible');
+
+    try {
+      const prompt = buildPrompt(selectedType, content, author, site);
+      let raw = await callAI(key, provider, prompt);
+      raw = raw.replace(/```json|```/g, '').trim();
+
+      // Validate JSON
+      const parsed = JSON.parse(raw);
+      const formatted = JSON.stringify(parsed, null, 2);
+
+      setLoading(false);
+      renderSchema(selectedType, formatted, parsed);
+    } catch(err) {
+      setLoading(false);
+      document.getElementById('emptyState').style.display = 'flex';
+      showError(err.message.includes('JSON') ? 'Could not parse response. Try again.' : 'Error: ' + err.message);
+    }
+  }
+
+  function renderSchema(type, formatted, parsed) {
+    document.getElementById('schemaBadge').textContent = type;
+
+    const schemaWithTags = `<script type="application/ld+json">\n${formatted}\n<\/script>`;
+
+    const body = document.getElementById('outputBody');
+    body.innerHTML = `
+      <div class="schema-block">
+        <div class="schema-block-header">
+          <span class="schema-block-title">// json-ld — ${type}</span>
+          <button class="schema-block-copy" onclick="copyBlock(this, ${JSON.stringify(formatted).replace(/'/g, "&#39;")})">copy JSON</button>
+          <button class="schema-block-copy" onclick="copyBlock(this, ${JSON.stringify(schemaWithTags).replace(/'/g, "&#39;")})">copy with &lt;script&gt;</button>
+        </div>
+        <div class="schema-code">${syntaxHighlight(formatted)}</div>
+      </div>
+
+      <div class="install-note">
+        <strong>// how to add this to your site</strong><br><br>
+        <strong>WordPress (manually):</strong> Add to your post/page using a Custom HTML block or paste into your theme's <code>&lt;head&gt;</code> via functions.php.<br><br>
+        <strong>WordPress (plugin):</strong> Use <code>Yoast SEO</code> or <code>RankMath</code> schema features, or the <code>Schema & Structured Data</code> plugin.<br><br>
+        <strong>HTML site:</strong> Paste the <code>&lt;script type="application/ld+json"&gt;</code> block inside your <code>&lt;head&gt;</code> or before <code>&lt;/body&gt;</code>.<br><br>
+        <strong>Validate:</strong> Test at <a href="https://search.google.com/test/rich-results" target="_blank" rel="noopener" style="color:var(--amber);">Google Rich Results Test ↗</a>
+      </div>
+    `;
+
+    window._lastSchema = { type, formatted, schemaWithTags };
+    document.getElementById('outputWrap').classList.add('visible');
+    document.getElementById('emptyState').style.display = 'none';
+  }
+
+  function copyBlock(btn, text) {
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'copied ✓'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function copyAll() {
+    if (!window._lastSchema) return;
+    navigator.clipboard.writeText(window._lastSchema.schemaWithTags).then(() => {
+      const btn = document.querySelector('.toolbar-btn');
+      btn.textContent = 'copied ✓'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'copy all'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  function resetGenerator() {
+    document.getElementById('outputWrap').classList.remove('visible');
+    document.getElementById('emptyState').style.display = 'flex';
+    document.getElementById('pageUrl').value = '';
+    document.getElementById('pageText').value = '';
+    window._lastSchema = null;
+  }
+</script>
+</body>
+</html>
